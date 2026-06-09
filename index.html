@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Integration Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .calculator-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            text-align: center;
+            font-size: 24px;
+            border-bottom: 2px solid #eef2f3;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #3182ce;
+            outline: none;
+        }
+        .limits-row {
+            display: flex;
+            gap: 15px;
+        }
+        .limits-row .input-group {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            background: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #2b6cb0;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #edf2f7;
+            border-left: 4px solid #3182ce;
+            border-radius: 4px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        .step {
+            margin-bottom: 10px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .final-answer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b6cb0;
+            margin-top: 10px;
+            padding-top: 5px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>Integration Calculator</h2>
+    
+    <div class="input-group">
+        <label for="function-select">Select Function Type:</label>
+        <select id="function-select">
+            <option value="x2_3x_2">f(x) = x² - 3x + 2</option>
+            <option value="x2_5x_6">f(x) = x² - 5x + 6</option>
+        </select>
+    </div>
+
+    <div class="limits-row">
+        <div class="input-group">
+            <label for="lower-limit">Lower Limit (a):</label>
+            <input type="number" id="lower-limit" value="3">
+        </div>
+        <div class="input-group">
+            <label for="upper-limit">Upper Limit (b):</label>
+            <input type="number" id="upper-limit" value="5">
+        </div>
+    </div>
+
+    <button onclick="calculateIntegration()">Calculate Area</button>
+
+    <div class="result-box" id="result-box">
+        <div class="step" id="step-setup"></div>
+        <div class="step" id="step-antiderivative"></div>
+        <div class="step" id="step-sub-upper"></div>
+        <div class="step" id="step-sub-lower"></div>
+        <div class="final-answer" id="step-final"></div>
+    </div>
+</div>
+
+<script>
+function calculateIntegration() {
+    const funcType = document.getElementById('function-select').value;
+    const a = parseFloat(document.getElementById('lower-limit').value);
+    const b = parseFloat(document.getElementById('upper-limit').value);
+    
+    if (isNaN(a) || !isNaN(b) === false) {
+        alert("Please enter valid numbers for boundaries.");
+        return;
+    }
+    if (a >= b) {
+        alert("Upper limit must be greater than lower limit.");
+        return;
+    }
+
+    let funcText, antiText, F;
+
+    // Define function and its antiderivative mathematically
+    if (funcType === "x2_3x_2") {
+        funcText = "x² - 3x + 2";
+        antiText = "(x³ / 3) - (1.5x²) + 2x";
+        F = function(x) {
+            return (Math.pow(x, 3) / 3) - (1.5 * Math.pow(x, 2)) + (2 * x);
+        };
+    } else {
+        funcText = "x² - 5x + 6";
+        antiText = "(x³ / 3) - (2.5x²) + 6x";
+        F = function(x) {
+            return (Math.pow(x, 3) / 3) - (2.5 * Math.pow(x, 2)) + (6 * x);
+        };
+    }
+
+    // Calculate boundary values
+    const Fb = F(b);
+    const Fa = F(a);
+    const finalArea = Fb - Fa;
+
+    // Display integration steps dynamically
+    document.getElementById('step-setup').innerHTML = `<strong>Step 1:</strong> Definite Integral Setup:<br> <code>∫<sub>${a}</sub><sup>${b}</sup> (${funcText}) dx</code>`;
+    document.getElementById('step-antiderivative').innerHTML = `<strong>Step 2:</strong> Find the Antiderivative F(x):<br> <code>F(x) = [ ${antiText} ]</code>`;
+    document.getElementById('step-sub-upper').innerHTML = `<strong>Step 3:</strong> Substitute Upper Limit F(${b}):<br> <code>= ${Fb.toFixed(3)}</code>`;
+    document.getElementById('step-sub-lower').innerHTML = `<strong>Step 4:</strong> Substitute Lower Limit F(${a}):<br> <code>= ${Fa.toFixed(3)}</code>`;
+    document.getElementById('step-final').innerHTML = `Total Area Under Curve = F(${b}) - F(${a}) <br>= ${finalArea.toFixed(3)} square units`;
+
+    // Make the result container visible smoothly
+    document.getElementById('result-box').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
